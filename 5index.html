@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BXL909 Projects</title>
+<meta name="theme-color" content="#0a0908">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Electrolize&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0908;
+  --ink: #f0eae1;
+  --soft: #d6cfc4;
+  --mute: #a39b8e;
+  --line: rgba(255, 255, 255, .11);
+  --orange: #ff9933;
+  --orange-hi: #ffc07a;
+  --display: 'Unbounded', 'Electrolize', system-ui, sans-serif;
+  --body: 'Electrolize', system-ui, sans-serif;
+  /* list button heights: smaller when all 18 show, larger when filtered to one category */
+  --bh-all: clamp(28px, calc((100vh - 415px) / 10), 50px);
+  --bh-one: clamp(34px, calc((100vh - 344px) / 7 - 8px), 60px);
+  --maxh: max(150px, calc(100vh - 360px));
+}
+@supports (height: 100dvh) {
+  :root {
+    --bh-all: clamp(28px, calc((100dvh - 415px) / 10), 50px);
+    --bh-one: clamp(34px, calc((100dvh - 344px) / 7 - 8px), 60px);
+    --maxh: max(150px, calc(100dvh - 360px));
+  }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; border-radius: 6px; }
+
+/* ---------- backdrop ---------- */
+.ambient { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--bg); }
+.ambient i {
+  position: absolute; inset: -12%;
+  background-size: cover; background-position: center;
+  filter: blur(64px) saturate(1.6);
+  opacity: 0; transition: opacity .9s ease;
+}
+.ambient i.on { opacity: .42; }
+.ambient::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 90% at 70% 40%, transparent 0%, rgba(10, 9, 8, .55) 70%, var(--bg) 100%),
+    linear-gradient(to bottom, rgba(10, 9, 8, .55), transparent 25%, transparent 80%, rgba(10, 9, 8, .7));
+}
+#embers { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+/* ---------- shell ---------- */
+.app {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 1280px; margin: 0 auto;
+  border-inline: 1px solid var(--line);
+  height: 100vh; min-height: 540px;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  animation: powerOn .9s ease both;
+}
+@supports (height: 100dvh) { .app { height: 100dvh; } }
+@keyframes powerOn { from { opacity: 0; filter: brightness(2.4); } to { opacity: 1; filter: none; } }
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(10, 9, 8, .62);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.brand { display: flex; align-items: center; gap: 14px; min-width: 0; margin-right: auto; }
+.brand img { height: 38px; width: auto; border-radius: 6px; border: 1px solid #4a4640; flex: none; }
+.brand h1 {
+  font-family: var(--display); font-weight: 500;
+  font-size: clamp(.62rem, 1.05vw, .92rem); line-height: 1.3; letter-spacing: .01em;
+  color: var(--soft);
+}
+.actions { display: flex; gap: 6px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 99px;
+  background: rgba(255, 255, 255, .05); border: 1px solid var(--line);
+  color: var(--ink); font-size: .85rem; letter-spacing: .04em; text-decoration: none;
+  cursor: pointer; transition: background .2s, border-color .2s;
+}
+.pill:hover { background: rgba(255, 153, 51, .14); border-color: rgba(255, 153, 51, .55); }
+.pill svg { width: 16px; height: 16px; flex: none; }
+.socials { display: flex; gap: 2px; padding-left: 12px; border-left: 1px solid var(--line); }
+.socials a {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
+  color: var(--orange); transition: background .2s, color .2s;
+}
+.socials a:hover { background: rgba(255, 153, 51, .14); color: #fff; }
+.socials svg { width: 19px; height: 19px; fill: currentColor; }
+
+/* ---------- main ---------- */
+main {
+  display: grid; min-height: 0;
+  grid-template-columns: clamp(610px, 46%, 760px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "picker stage";
+}
+.picker {
+  grid-area: picker; display: flex; flex-direction: column; gap: 12px;
+  min-height: 0; padding: 16px 8px 14px 22px;
+}
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.tab {
+  background: rgba(255, 255, 255, .04); border: 1px solid var(--line); border-radius: 99px;
+  padding: 7px 10px; font-size: .7rem; line-height: 1.2; color: var(--mute); white-space: nowrap;
+  cursor: pointer; transition: color .2s, background .2s, border-color .2s;
+}
+.tab:hover { color: var(--ink); border-color: rgba(255, 153, 51, .5); }
+.tab[aria-pressed="true"] { color: #1a0e00; background: var(--orange); border-color: var(--orange); font-weight: 700; }
+
+.lists {
+  min-height: 0; flex: 1; overflow-y: auto; overflow-x: hidden; padding-right: 6px;
+  display: flex; flex-direction: column; gap: 8px;
+  scrollbar-width: thin; scrollbar-color: #3a352e transparent;
+}
+.group[hidden] { display: none !important; }
+.group h3 {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 4px;
+  font: 400 .76rem/1.3 var(--body); letter-spacing: .03em; color: var(--mute);
+}
+.group h3::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3px, calc((100vh - 900px) / 30 + 3px), 12px) 8px; }
+.lists.filtered .list { grid-template-columns: 1fr; gap: clamp(3px, 1.1vh, 12px); }
+.item {
+  width: 100%; display: flex; align-items: center; gap: 12px;
+  padding: 3px 8px 3px 3px; border-radius: 12px;
+  background: transparent; border: 1px solid transparent; text-align: left; cursor: pointer;
+  transition: background .25s, border-color .25s;
+}
+.item img {
+  height: var(--bh-all); width: calc(var(--bh-all) * 3.3); flex: none; object-fit: cover;
+  border-radius: 8px; border: 1px solid #5a554d;
+  opacity: .7; transition: opacity .25s, border-color .25s, box-shadow .25s;
+}
+.lists.filtered .item { gap: 14px; padding: 5px 12px 5px 6px; }
+.lists.filtered .item img { height: var(--bh-one); width: calc(var(--bh-one) * 3.3); border-radius: 9px; }
+.item .name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.item b { font-family: var(--display); font-weight: 500; font-size: .7rem; line-height: 1.25; color: var(--soft); }
+.item small { font-size: .72rem; color: var(--mute); }
+.lists.filtered .item b { font-size: .78rem; }
+.item:hover img { opacity: 1; }
+.item.on { background: linear-gradient(90deg, rgba(255, 153, 51, .22), rgba(255, 153, 51, .04)); border-color: rgba(255, 153, 51, .5); }
+.item.on img { opacity: 1; border-color: var(--orange); box-shadow: 0 0 20px rgba(255, 153, 51, .5); }
+.item.on b { color: #fff; }
+
+/* ---------- stage ---------- */
+.stage {
+  grid-area: stage; min-height: 0; min-width: 0;
+  display: flex; flex-direction: column; justify-content: top;
+  padding: 18px 34px 14px 26px;
+}
+.proj { display: flex; flex-direction: column; gap: 22px; min-height: 0; max-height: 100%; width: min(100%, 980px); margin: 0 auto; }
+.proj[hidden] { display: none; }
+.proj:not([hidden]) { animation: swap .38s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes swap { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.shot {
+  flex: 0 1 auto; min-height: 0; display: flex; justify-content: flex-start; align-items: center;
+  perspective: 1100px; text-decoration: none;
+}
+.shot img {
+  display: block; max-width: 100%; height: auto;
+  width: min(100%, calc(var(--maxh) * var(--ar, 3)));
+  border-radius: 14px; border: 1px solid rgba(255, 255, 255, .2);
+  box-shadow: 0 34px 70px -26px #000, 0 0 0 1px rgba(255, 153, 51, .12);
+  transition: transform .25s ease-out, box-shadow .3s;
+  will-change: transform;
+}
+.shot:hover img { box-shadow: 0 34px 80px -24px #000, 0 0 46px rgba(255, 153, 51, .25); }
+
+.meta { flex: none; }
+.titlerow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.meta h2 {
+  font-family: var(--display); font-weight: 700; color: #fff;
+  font-size: clamp(1.3rem, 2.9vw, 2.8rem); line-height: 1.08; letter-spacing: -.01em;
+}
+.tag {
+  font-size: .78rem; color: var(--orange-hi); letter-spacing: .04em;
+  padding: 3px 11px; border: 1px solid rgba(255, 153, 51, .45); border-radius: 99px;
+}
+.desc { margin-top: 14px; font-size: clamp(.95rem, 1.5vw, 1.28rem); line-height: 1.55; color: var(--soft); max-width: 62ch; }
+.links { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  display: inline-block; padding: 11px 20px; border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .04);
+  color: var(--ink); text-decoration: none; font-size: .95rem; letter-spacing: .02em;
+  transition: background .2s, border-color .2s, color .2s, transform .2s;
+}
+.btn:hover { border-color: var(--orange); color: #fff; background: rgba(255, 153, 51, .15); }
+.btn.primary { background: var(--orange); border-color: var(--orange); color: #1a0e00; font-weight: 700; }
+.btn.primary:hover { background: var(--orange-hi); border-color: var(--orange-hi); color: #1a0e00; }
+
+/* ---------- footer ---------- */
+.foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 7px 22px; border-top: 1px solid var(--line);
+  background: rgba(10, 9, 8, .62); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  font-size: .8rem; color: var(--mute);
+}
+.foot .pill { padding: 4px 12px; font-size: .78rem; }
+.foot .only-small { display: none; }
+.foot-actions { display: flex; gap: 6px; }
+.counter { font-variant-numeric: tabular-nums; }
+
+/* ---------- dialogs ---------- */
+dialog {
+  border: 1px solid #3a352e; border-radius: 16px; padding: 0;
+  background: #0f0d0b; color: var(--ink);
+  width: min(440px, 92vw); max-height: 86vh; margin: auto;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, .8), 0 0 60px rgba(255, 153, 51, .08);
+}
+dialog::backdrop { background: rgba(5, 4, 3, .72); backdrop-filter: blur(4px); }
+dialog[open] { animation: swap .25s ease both; }
+.sheet { position: relative; padding: 26px 26px 24px; max-height: 86vh; overflow-y: auto; }
+.sheet h2 { font-family: var(--display); font-weight: 700; font-size: 1.1rem; color: var(--orange); margin-bottom: 16px; padding-right: 36px; }
+.sheet p { font-size: .9rem; line-height: 1.6; color: var(--soft); margin: 8px 0; overflow-wrap: anywhere; }
+.sheet a { color: var(--orange); text-underline-offset: 3px; }
+.sheet a:hover { color: #fff; }
+.sheet img { display: block; width: 100%; height: auto; border-radius: 10px; margin-bottom: 12px; background: #fff; }
+.sheet code { font-family: inherit; user-select: all; }
+.close {
+  position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; display: grid; place-items: center;
+  background: transparent; border: 0; border-radius: 9px; color: var(--orange); cursor: pointer;
+}
+.close:hover { background: rgba(255, 153, 51, .15); color: #fff; }
+.close svg { width: 20px; height: 20px; }
+dialog.wide { width: min(1000px, 94vw); }
+.news { list-style: none; column-width: 270px; column-gap: 28px; }
+.news li { break-inside: avoid; display: flex; gap: 10px; padding: 3px 0; font-size: .84rem; color: var(--soft); line-height: 1.4; }
+.news .d { color: var(--orange); font-variant-numeric: tabular-nums; flex: none; }
+
+/* ---------- tablet + phone: stacked ---------- */
+@media (max-width: 1000px) {
+  .brand h1 { font-size: .68rem; }
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "tabs" "stage" "list";
+  }
+  .picker { display: contents; }
+  .tabs { grid-area: tabs; padding: 10px 14px 0; }
+  .lists {
+    grid-area: list; flex: none; max-height: 44vh; overflow-y: auto;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 6px;
+    padding: 0 14px 8px;
+  }
+  .group { display: contents; }
+  .group h3 { display: none; }
+  .list, .lists.filtered .list { display: contents; }
+  .item, .lists.filtered .item { padding: 0; display: block; border-radius: 9px; border: 0; background: none; }
+  .item img, .lists.filtered .item img { width: 100%; height: auto; aspect-ratio: 198 / 60; border-radius: 8px; }
+  .item .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .item.on { background: none; }
+  .item.on img { box-shadow: 0 0 0 2px var(--orange), 0 0 16px rgba(255, 153, 51, .5); }
+
+  .stage { padding: 12px 16px 8px; justify-content: flex-start; }
+  .proj { width: 100%; gap: 14px; }
+  .shot { max-height: 100%; }
+  .shot img { width: auto; max-height: 100%; min-height: 0; object-fit: contain; }
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 720px) {
+  .topbar { padding: 8px 12px; gap: 8px; }
+  .brand { gap: 10px; }
+  .brand img { height: 30px; }
+  .brand h1 { font-size: .6rem; }
+  .actions { display: none; }
+  .socials { padding-left: 4px; gap: 0; }
+  .socials a { width: 32px; height: 32px; }
+  .socials svg { width: 17px; height: 17px; }
+  .tabs { padding: 8px 12px 0; gap: 4px; }
+  .tab { padding: 6px 10px; font-size: .66rem; }
+  .lists { padding: 0 12px 8px; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .stage { padding: 10px 14px 6px; }
+  .proj { gap: 10px; }
+  .meta h2 { font-size: 1.1rem; }
+  .tag { font-size: .68rem; padding: 2px 9px; }
+  .desc { margin-top: 6px; font-size: .86rem; line-height: 1.4; }
+  .links { margin-top: 10px; gap: 6px; }
+  .btn { padding: 7px 12px; font-size: .78rem; border-radius: 8px; }
+  .foot { padding: 5px 12px; padding-bottom: max(5px, env(safe-area-inset-bottom)); }
+  .foot .only-small { display: inline-flex; }
+}
+
+/* very short landscape screens: let the page scroll rather than crush the layout */
+@media (max-height: 540px) { .app { height: auto; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .app, .proj:not([hidden]), dialog[open] { animation: none; }
+  .ambient i, .item, .item img, .shot img { transition: none; }
+}
+</style>
+<noscript><style>.proj[hidden], .list[hidden] { display: block; } .app { height: auto; }</style></noscript>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><i></i><i></i></div>
+<canvas id="embers" aria-hidden="true"></canvas>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <img src="images/BXL909.png" alt="BXL909 Logo">
+      <h1>Free &amp; open source projects by BXL909</h1>
+    </div>
+    <div class="actions">
+      <button class="pill" type="button" data-open="newsDialog"><svg aria-hidden="true" focusable="false" viewBox="0 0 200 200" fill="#2fdc2f"><path d="M156.6 20c-3.3 0-6.3.7-9.2 2.1L84 53.3H52c-16.5 0-30 13.5-30 30v33.3c0 16.5 13.5 30 30 30h32l63.3 31.3c3 1.4 6 2.1 9.2 2.1 11.6 0 21.1-9.5 21.1-21.1V41.1c.1-11.6-9.4-21.1-21-21.1zM52 66.7h20v66.7H52c-9.2 0-16.7-7.5-16.7-16.7V83.3c0-9.1 7.5-16.6 16.7-16.6zm112.2 92.2c0 4.3-3.5 7.8-7.8 7.8-1.2 0-2.4-.3-3.5-.8l-67.6-33.3V67.5l67.6-33.3c1.1-.5 2.2-.8 3.5-.8 4.3 0 7.8 3.5 7.8 7.8v117.7z"/></svg>Project news</button>
+      <button class="pill" type="button" data-open="tipsDialog"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="#e8322e"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Tips</button>
+    </div>
+    <nav class="socials" aria-label="Social links">
+      <a href="https://github.com/BXL909" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg aria-hidden="true" focusable="false" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path>
+</svg></a>
+      <a href="https://x.com/bxl909" target="_blank" rel="noopener" aria-label="X" title="X"><svg aria-hidden="true" focusable="false" viewbox="0 0 1200 1227" xmlns="http://www.w3.org/2000/svg">
+<path d="M714.163 519.284L1160.89 0H1055.03L667.137 450.887L357.328 0H0L468.492 681.821L0 1226.37H105.866L515.491 750.218L842.672 1226.37H1200L714.137 519.284H714.163ZM569.165 687.828L521.697 619.934L144.011 79.6944H306.615L611.412 515.685L658.88 583.579L1055.08 1150.3H892.476L569.165 687.854V687.828Z"></path>
+</svg></a>
+      <a href="https://primal.net/p/npub1y2sgv8xwg9g63wlxq25735y9xvl4kjmwh5u92c0q2nkhurgjlstql87kmv" target="_blank" rel="noopener" aria-label="Nostr (Primal)" title="Nostr (Primal)"><svg aria-hidden="true" focusable="false" viewbox="0 0 875 875" xmlns="http://www.w3.org/2000/svg">
+<path d="M684.72 485.57c.22 12.59-11.93 51.47-38.67 81.3-26.74 29.83-56.02 20.85-58.42 20.16s-3.09-4.46-7.89-3.77-9.6 6.17-18.86 7.2-17.49 1.71-26.06-1.37c-4.46.69-5.14.71-7.2 2.24s-17.83 10.79-21.6 11.47c0 7.2-1.37 44.57 0 55.89s3.77 25.71 7.54 36 2.74 10.63 7.54 9.94 13.37.34 15.77 4.11c2.4 3.77 1.37 6.51 5.49 8.23s60.69 17.14 99.43 19.2c26.74.69 42.86 2.74 52.12 19.54 1.37 7.89 7.54 13.03 11.31 14.06s8.23 2.06 12 5.83 1.03 8.23 5.49 11.66c4.46 3.43 14.74 8.57 25.37 13.71 10.63 5.14 15.09 13.37 15.77 16.11s1.71 10.97 1.71 10.97-8.91 0-10.97-2.06-2.74-5.83-2.74-5.83-6.17 1.03-7.54 3.43.69 2.74-7.89.69-11.66-3.77-18.17-8.57c-6.51-4.8-16.46-17.14-25.03-16.8 4.11 8.23 5.83 8.23 10.63 10.97s8.23 5.83 8.23 5.83l-7.2 4.46s-4.46 2.06-14.74-.69-11.66-4.46-12.69-10.63 0-9.26-2.74-14.4-4.11-15.77-22.29-21.26c-18.17-5.49-66.52-21.26-100.12-24.69s-22.63-2.74-28.11-1.37-15.77 4.46-26.4-1.37c-10.63-5.83-16.8-13.71-17.49-20.23s-1.71-10.97 0-19.2 3.43-19.89 1.71-26.74-14.06-55.89-19.89-64.12c-13.03 1.03-50.74-.69-50.74-.69s-2.4-.69-17.49 5.83-36.48 13.76-46.77 19.93-14.4 9.7-16.12 13.13c.12 3-1.23 7.72-2.79 9.06s-12.48 2.42-12.48 2.42-5.85 5.86-8.25 9.97c-6.86 9.6-55.2 125.14-66.52 149.83-13.54 32.57-9.77 27.43-37.71 27.43s-8.06.3-8.06.3-12.34 5.88-16.8 5.88-18.86-2.4-26.4 0-16.46 9.26-23.31 10.29-4.95-1.34-8.38-3.74c-4-.21-14.27-.12-14.27-.12s1.74-6.51 7.91-10.88c8.23-5.83 25.37-16.11 34.63-21.26s17.49-7.89 23.31-9.26 18.51-6.17 30.51-9.94 19.54-8.23 29.83-31.54 50.4-111.43 51.43-116.23c.63-2.96 3.73-6.48 4.8-15.09.66-5.35-2.49-13.04 1.71-22.63 10.97-25.03 21.6-20.23 26.4-20.23s17.14.34 26.4-1.37 15.43-2.74 24.69-7.89 11.31-8.91 11.31-8.91l-19.89-3.43s-18.51.69-25.03-4.46-15.43-15.77-15.43-15.77l-7.54-7.2 1.03 8.57s-5.14-8.91-6.51-10.29-8.57-6.51-11.31-11.31-7.54-25.03-7.54-25.03l-6.17 13.03-1.71-18.86-5.14 7.2-2.74-16.11-4.8 8.23-3.43-14.4-5.83 4.46-2.4-10.29-5.83-3.43s-14.06-9.26-16.46-9.6-4.46 3.43-4.46 3.43l1.37 12-12.2-6.27-7-11.9s2.36 4.01-9.62 7.53c-20.55 0-21.89-2.28-24.93-3.94-1.31-6.56-5.57-10.11-5.57-10.11h-20.57l-.34-6.86-7.89 3.09.69-10.29h-14.06l1.03-11.31h-8.91s3.09-9.26 25.71-22.97 25.03-16.46 46.29-17.14c21.26-.69 32.91 2.74 46.29 8.23s38.74 13.71 43.89 17.49c11.31-9.94 28.46-19.89 34.29-19.89 1.03-2.4 6.19-12.33 17.96-17.6 35.31-15.81 108.13-34 131.53-35.54 31.2-2.06 7.89-1.37 39.09 2.06 31.2 3.43 54.17 7.54 69.6 12.69 12.58 4.19 25.03 9.6 34.29 2.06 4.33-1.81 11.81-1.34 17.83-5.14 30.69-25.09 34.72-32.35 43.63-41.95s20.14-24.91 22.54-45.14 4.46-58.29-10.63-88.12-28.8-45.26-34.63-69.26c-5.83-24-8.23-61.03-6.17-73.03 2.06-12 5.14-22.29 6.86-30.51s9.94-14.74 19.89-16.46c9.94-1.71 17.83 1.37 22.29 4.8 4.46 3.43 11.65 6.28 13.37 10.29.34 1.71-1.37 6.51 8.23 8.23 9.6 1.71 16.05 4.16 16.05 4.16s15.64 4.29 3.11 7.73c-12.69 2.06-20.52-.71-24.29 1.69s-7.21 10.08-9.61 11.1-7.2.34-12 4.11-9.6 6.86-12.69 14.4-5.49 15.77-3.43 26.74 8.57 31.54 14.4 43.2c5.83 11.66 20.23 40.8 24.34 47.66s15.77 29.49 16.8 53.83 1.03 44.23 0 54.86-10.84 51.65-35.53 85.94c-8.16 14.14-23.21 31.9-24.67 35.03-1.45 3.13-3.02 4.88-1.61 7.65 4.62 9.05 12.87 22.13 14.71 29.22 2.29 6.64 6.99 16.13 7.22 28.72Z" style="stroke: #fff; stroke-miterlimit: 10; stroke-width: 6px;"></path>
+</svg></a>
+      <a href="mailto:bxl909@pm.me" aria-label="Email" title="Email"><svg aria-hidden="true" focusable="false" viewbox="0 0 8 6" xmlns="http://www.w3.org/2000/svg">
+<path d="m0 0h8v6h-8zm.75 .75v4.5h6.5v-4.5zM0 0l4 3 4-3v1l-4 3-4-3z"></path>
+</svg></a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="picker">
+      <div class="tabs" role="group" aria-label="Filter projects by category">
+<button class="tab" type="button" data-cat="all" aria-pressed="true">All</button>
+<button class="tab" type="button" data-cat="0" aria-pressed="false">Bitcoin projects (web)</button>
+<button class="tab" type="button" data-cat="1" aria-pressed="false">Games (web)</button>
+<button class="tab" type="button" data-cat="2" aria-pressed="false">Bitcoin projects (windows)</button>
+<button class="tab" type="button" data-cat="3" aria-pressed="false">Other stuff (web)</button>
+      </div>
+      <div class="lists">
+<section class="group" data-cat="0"><h3>Bitcoin projects (web)</h3><ul class="list"><li><button class="item" type="button" data-id="0" data-card="images/BXL909Card.png" aria-controls="p-0"><img src="images/BXL909Button.png" alt="" width="198" height="60"><span class="name"><b>BXL909</b></span></button></li><li><button class="item" type="button" data-id="1" data-card="images/BTCDirCard.png" aria-controls="p-1"><img src="images/BTCDirButton.png" alt="" width="198" height="60"><span class="name"><b>BTCdir</b><small>Desktop &amp; mobile</small></span></button></li><li><button class="item" type="button" data-id="2" data-card="images/SatadelicaCard.png" aria-controls="p-2"><img src="images/SatadelicaButton.png" alt="" width="198" height="60"><span class="name"><b>Satadelica</b><small>Desktop &amp; mobile</small></span></button></li><li><button class="item" type="button" data-id="3" data-card="images/OrangeSignalCard.png" aria-controls="p-3"><img src="images/OrangeSignalButton.png" alt="" width="198" height="60"><span class="name"><b>The Orange Signal</b><small>Desktop &amp; mobile</small></span></button></li><li><button class="item" type="button" data-id="4" data-card="images/9PagesCard.png" aria-controls="p-4"><img src="images/9PagesButton.png" alt="" width="198" height="60"><span class="name"><b>9 Pages</b><small>Desktop &amp; mobile</small></span></button></li><li><button class="item" type="button" data-id="5" data-card="images/PhoebeCard.png" aria-controls="p-5"><img src="images/PhoebeButton.png" alt="" width="198" height="60"><span class="name"><b>BTC Phoebe</b><small>Desktop &amp; mobile</small></span></button></li><li><button class="item" type="button" data-id="6" data-card="images/BTCTidesCard.png" aria-controls="p-6"><img src="images/BTCTidesButton.png" alt="" width="198" height="60"><span class="name"><b>BTC Tides</b><small>Desktop &amp; mobile</small></span></button></li></ul></section>
+<section class="group" data-cat="1"><h3>Games (web)</h3><ul class="list"><li><button class="item" type="button" data-id="7" data-card="images/Hashteroids2Card.png" aria-controls="p-7"><img src="images/Hashteroids2Button.png" alt="" width="198" height="60"><span class="name"><b>Hashteroids 2</b><small>Desktop</small></span></button></li><li><button class="item" type="button" data-id="8" data-card="images/OrbitalWarsCard.png" aria-controls="p-8"><img src="images/OrbitalWarsButton.png" alt="" width="198" height="60"><span class="name"><b>Orbital Wars</b><small>Desktop</small></span></button></li><li><button class="item" type="button" data-id="9" data-card="images/HashteroidsCard.png" aria-controls="p-9"><img src="images/HashteroidsButton.png" alt="" width="198" height="60"><span class="name"><b>Hashteroids</b><small>Desktop</small></span></button></li><li><button class="item" type="button" data-id="10" data-card="images/ASICLanderCard.png" aria-controls="p-10"><img src="images/ASICLanderButton.png" alt="" width="198" height="60"><span class="name"><b>ASIC Lander</b><small>Desktop</small></span></button></li><li><button class="item" type="button" data-id="11" data-card="images/2048SatsCard.png" aria-controls="p-11"><img src="images/2048SatsButton.png" alt="" width="198" height="60"><span class="name"><b>2048 Sats</b><small>Desktop &amp; mobile</small></span></button></li><li><button class="item" type="button" data-id="12" data-card="images/HASHCONCard.png" aria-controls="p-12"><img src="images/HASHCONButton.png" alt="" width="198" height="60"><span class="name"><b>HASHCON</b><small>Desktop</small></span></button></li></ul></section>
+<section class="group" data-cat="2"><h3>Bitcoin projects (windows)</h3><ul class="list"><li><button class="item" type="button" data-id="13" data-card="images/SATSumaCard.png" aria-controls="p-13"><img src="images/SATSumaButton.png" alt="" width="198" height="60"><span class="name"><b>SATSuma</b><small>Windows</small></span></button></li><li><button class="item" type="button" data-id="14" data-card="images/CubitCard.png" aria-controls="p-14"><img src="images/CubitButton.png" alt="" width="198" height="60"><span class="name"><b>Cubit</b><small>Windows</small></span></button></li><li><button class="item" type="button" data-id="15" data-card="images/BitvainCard.png" aria-controls="p-15"><img src="images/BitvainButton.png" alt="" width="198" height="60"><span class="name"><b>Bitvain</b><small>Windows</small></span></button></li><li><button class="item" type="button" data-id="16" data-card="images/ChromaseedCard.png" aria-controls="p-16"><img src="images/ChromaseedButton.png" alt="" width="198" height="60"><span class="name"><b>Chromaseed</b><small>Windows</small></span></button></li></ul></section>
+<section class="group" data-cat="3"><h3>Other stuff (web)</h3><ul class="list"><li><button class="item" type="button" data-id="17" data-card="images/FreePartyCard.png" aria-controls="p-17"><img src="images/FreePartyButton.png" alt="" width="198" height="60"><span class="name"><b>UK Free Party Map 1988-94</b><small>Desktop &amp; mobile</small></span></button></li></ul></section>
+      </div>
+    </div>
+    <section class="stage" aria-live="polite">
+<article class="proj" id="p-0" data-cat="0" hidden>
+  <a class="shot" href="https://bxl909.github.io" target="_blank" rel="noopener" aria-label="Open BXL909"><img src="images/BXL909Card.png" alt="BXL909"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>BXL909</h2></div>
+    <p class="desc">You are here. The home of all my projects.</p>
+    <div class="links"><a class="btn primary" href="https://bxl909.github.io" target="_blank" rel="noopener">Visit Site</a><a class="btn" href="http://to4w7rkmy3lj4idmxmxxqhzhhpo2kgsfqofdf2hypelk3ab4i22pqmqd.onion/" target="_blank" rel="noopener">Tor mirror</a><a class="btn" href="https://github.com/BXL909/BXL909.github.io" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+<article class="proj" id="p-1" data-cat="0" hidden>
+  <a class="shot" href="https://btcdir.org" target="_blank" rel="noopener" aria-label="Open BTCdir"><img src="images/BTCDirCard.png" alt="BTCdir"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>BTCdir</h2><span class="tag">Desktop &amp; mobile</span></div>
+    <p class="desc">An ever-expanding directory of categorized bitcoin resources.</p>
+    <div class="links"><a class="btn primary" href="https://btcdir.org" target="_blank" rel="noopener">Visit Site</a></div>
+  </div>
+</article>
+<article class="proj" id="p-2" data-cat="0" hidden>
+  <a class="shot" href="https://satadelica.btcdir.org" target="_blank" rel="noopener" aria-label="Open Satadelica"><img src="images/SatadelicaCard.png" alt="Satadelica"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>Satadelica</h2><span class="tag">Desktop &amp; mobile</span></div>
+    <p class="desc">A trippy price visualiser. Turn on, tune in, drop out.</p>
+    <div class="links"><a class="btn primary" href="https://satadelica.btcdir.org" target="_blank" rel="noopener">Visit Site</a><a class="btn" href="https://bxl909.github.io/satadelica/" target="_blank" rel="noopener">Mirror</a><a class="btn" href="http://to4w7rkmy3lj4idmxmxxqhzhhpo2kgsfqofdf2hypelk3ab4i22pqmqd.onion/satadelica/" target="_blank" rel="noopener">Tor mirror</a><a class="btn" href="https://github.com/BXL909/Satadelica" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+<article class="proj" id="p-3" data-cat="0" hidden>
+  <a class="shot" href="https://theorangesignal.btcdir.org" target="_blank" rel="noopener" aria-label="Open The Orange Signal"><img src="images/OrangeSignalCard.png" alt="The Orange Signal"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>The Orange Signal</h2><span class="tag">Desktop &amp; mobile</span></div>
+    <p class="desc">A bitcoin news and podcast aggregator with custom feeds.</p>
+    <div class="links"><a class="btn primary" href="https://theorangesignal.btcdir.org" target="_blank" rel="noopener">Visit Site</a><a class="btn" href="https://bxl909.github.io/theorangesignal/" target="_blank" rel="noopener">Mirror</a><a class="btn" href="http://to4w7rkmy3lj4idmxmxxqhzhhpo2kgsfqofdf2hypelk3ab4i22pqmqd.onion/theorangesignal/" target="_blank" rel="noopener">Tor mirror</a><a class="btn" href="https://github.com/BXL909/TheOrangeSignal" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+<article class="proj" id="p-4" data-cat="0" hidden>
+  <a class="shot" href="https://9pages.btcdir.org" target="_blank" rel="noopener" aria-label="Open 9 Pages"><img src="images/9PagesCard.png" alt="9Pages"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>9 Pages</h2><span class="tag">Desktop &amp; mobile</span></div>
+    <p class="desc">A smooth and relaxing Bitcoin Whitepaper viewer.</p>
+    <div class="links"><a class="btn primary" href="https://9pages.btcdir.org" target="_blank" rel="noopener">Visit Site</a><a class="btn" href="https://bxl909.github.io/9Pages/" target="_blank" rel="noopener">Mirror</a><a class="btn" href="http://to4w7rkmy3lj4idmxmxxqhzhhpo2kgsfqofdf2hypelk3ab4i22pqmqd.onion/9Pages/" target="_blank" rel="noopener">Tor mirror</a><a class="btn" href="https://github.com/BXL909/9Pages" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+<article class="proj" id="p-5" data-cat="0" hidden>
+  <a class="shot" href="https://phoebe.btcdir.org" target="_blank" rel="noopener" aria-label="Open BTC Phoebe"><img src="images/PhoebeCard.png" alt="BTC Phoebe"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>BTC Phoebe</h2><span class="tag">Desktop &amp; mobile</span></div>
+    <p class="desc">The Bitcoin fee bee. Stay on top of the bitcoin fee market.</p>
+    <div class="links"><a class="btn primary" href="https://phoebe.btcdir.org" target="_blank" rel="noopener">Visit Site</a><a class="btn" href="https://bxl909.github.io/phoebe/" target="_blank" rel="noopener">Mirror</a><a class="btn" href="http://to4w7rkmy3lj4idmxmxxqhzhhpo2kgsfqofdf2hypelk3ab4i22pqmqd.onion/phoebe" target="_blank" rel="noopener">Tor mirror</a><a class="btn" href="https://github.com/BXL909/BTCPhoebe" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+<article class="proj" id="p-6" data-cat="0" hidden>
+  <a class="shot" href="https://btctides.btcdir.org" target="_blank" rel="noopener" aria-label="Open BTC Tides"><img src="images/BTCTidesCard.png" alt="BTC Tides"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>BTC Tides</h2><span class="tag">Desktop &amp; mobile</span></div>
+    <p class="desc">Ride the market. Follow the tides.</p>
+    <div class="links"><a class="btn primary" href="https://btctides.btcdir.org" target="_blank" rel="noopener">Visit Site</a><a class="btn" href="https://bxl909.github.io/btctides/" target="_blank" rel="noopener">Mirror</a><a class="btn" href="http://to4w7rkmy3lj4idmxmxxqhzhhpo2kgsfqofdf2hypelk3ab4i22pqmqd.onion/btctides" target="_blank" rel="noopener">Tor mirror</a><a class="btn" href="https://github.com/BXL909/BTCTides" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+<article class="proj" id="p-7" data-cat="1" hidden>
+  <a class="shot" href="https://hashteroids2.btcdir.org" target="_blank" rel="noopener" aria-label="Open Hashteroids 2"><img src="images/Hashteroids2Card.png" alt="Hashteroids 2"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>Hashteroids 2</h2><span class="tag">Desktop</span></div>
+    <p class="desc">A sequel to my Bitcoin-themed Asteroids clone.</p>
+    <div class="links"><a class="btn primary" href="https://hashteroids2.btcdir.org" target="_blank" rel="noopener">Play Now</a><a class="btn" href="https://github.com/BXL909/Hashteroids2" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+<article class="proj" id="p-8" data-cat="1" hidden>
+  <a class="shot" href="https://orbitalwars.btcdir.org" target="_blank" rel="noopener" aria-label="Open Orbital Wars"><img src="images/OrbitalWarsCard.png" alt="Orbital Wars"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>Orbital Wars</h2><span class="tag">Desktop</span></div>
+    <p class="desc">A gravity-based space artillery game.</p>
+    <div class="links"><a class="btn primary" href="https://orbitalwars.btcdir.org" target="_blank" rel="noopener">Play Now</a><a class="btn" href="https://bxl909.github.io/orbitalwars/" target="_blank" rel="noopener">Mirror</a><a class="btn" href="http://to4w7rkmy3lj4idmxmxxqhzhhpo2kgsfqofdf2hypelk3ab4i22pqmqd.onion/orbitalwars/" target="_blank" rel="noopener">Tor mirror</a><a class="btn" href="https://github.com/BXL909/OrbitalWars" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+<article class="proj" id="p-9" data-cat="1" hidden>
+  <a class="shot" href="https://hashteroids.btcdir.org" target="_blank" rel="noopener" aria-label="Open Hashteroids"><img src="images/HashteroidsCard.png" alt="Hashteroids"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>Hashteroids</h2><span class="tag">Desktop</span></div>
+    <p class="desc">A bitcoin-themed twist on Asteroids.</p>
+    <div class="links"><a class="btn primary" href="https://hashteroids.btcdir.org" target="_blank" rel="noopener">Play Now</a><a class="btn" href="https://bxl909.github.io/hashteroids/" target="_blank" rel="noopener">Mirror</a><a class="btn" href="http://to4w7rkmy3lj4idmxmxxqhzhhpo2kgsfqofdf2hypelk3ab4i22pqmqd.onion/hashteroids/" target="_blank" rel="noopener">Tor mirror</a><a class="btn" href="https://github.com/BXL909/Hashteroids" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+<article class="proj" id="p-10" data-cat="1" hidden>
+  <a class="shot" href="https://asiclander.btcdir.org" target="_blank" rel="noopener" aria-label="Open ASIC Lander"><img src="images/ASICLanderCard.png" alt="ASIC Lander"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>ASIC Lander</h2><span class="tag">Desktop</span></div>
+    <p class="desc">A bitcoin-themed twist on Lunar Lander. Deliver ASICS to off-world power plants to maximise mining power.</p>
+    <div class="links"><a class="btn primary" href="https://asiclander.btcdir.org" target="_blank" rel="noopener">Play Now</a><a class="btn" href="https://bxl909.github.io/asiclander/" target="_blank" rel="noopener">Mirror</a><a class="btn" href="http://to4w7rkmy3lj4idmxmxxqhzhhpo2kgsfqofdf2hypelk3ab4i22pqmqd.onion/asiclander/" target="_blank" rel="noopener">Tor mirror</a><a class="btn" href="https://github.com/BXL909/ASIC-Lander" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+<article class="proj" id="p-11" data-cat="1" hidden>
+  <a class="shot" href="https://2048sats.btcdir.org" target="_blank" rel="noopener" aria-label="Open 2048 Sats"><img src="images/2048SatsCard.png" alt="2048 Sats"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>2048 Sats</h2><span class="tag">Desktop &amp; mobile</span></div>
+    <p class="desc">A bitcoin-themed clone of 2048. Can you make it to 2048 and beyond?</p>
+    <div class="links"><a class="btn primary" href="https://2048sats.btcdir.org" target="_blank" rel="noopener">Play Now</a><a class="btn" href="https://bxl909.github.io/2048sats/" target="_blank" rel="noopener">Mirror</a><a class="btn" href="http://to4w7rkmy3lj4idmxmxxqhzhhpo2kgsfqofdf2hypelk3ab4i22pqmqd.onion/2048sats/" target="_blank" rel="noopener">Tor mirror</a><a class="btn" href="https://github.com/BXL909/2048Sats" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+<article class="proj" id="p-12" data-cat="1" hidden>
+  <a class="shot" href="https://hashcon.btcdir.org" target="_blank" rel="noopener" aria-label="Open HASHCON"><img src="images/HASHCONCard.png" alt="HASHCON"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>HASHCON</h2><span class="tag">Desktop</span></div>
+    <p class="desc">A clone of the classic GalCon with a few bitcoin twists.</p>
+    <div class="links"><a class="btn primary" href="https://hashcon.btcdir.org" target="_blank" rel="noopener">Play Now</a><a class="btn" href="https://bxl909.github.io/HASHCON/" target="_blank" rel="noopener">Mirror</a><a class="btn" href="http://to4w7rkmy3lj4idmxmxxqhzhhpo2kgsfqofdf2hypelk3ab4i22pqmqd.onion/HASHCON/" target="_blank" rel="noopener">Tor mirror</a><a class="btn" href="https://github.com/BXL909/HASHCON" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+<article class="proj" id="p-13" data-cat="2" hidden>
+  <a class="shot" href="https://satsuma.btcdir.org" target="_blank" rel="noopener" aria-label="Open SATSuma"><img src="images/SATSumaCard.png" alt="SATSuma"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>SATSuma</h2><span class="tag">Windows</span></div>
+    <p class="desc">A fully customizable bitcoin explorer with a load of extra tools, charts, features, converters, etc.</p>
+    <div class="links"><a class="btn primary" href="https://satsuma.btcdir.org" target="_blank" rel="noopener">Visit Site</a><a class="btn" href="https://github.com/BXL909/SATSuma" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+<article class="proj" id="p-14" data-cat="2" hidden>
+  <a class="shot" href="https://cubit.btcdir.org" target="_blank" rel="noopener" aria-label="Open Cubit"><img src="images/CubitCard.png" alt="Cubit"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>Cubit</h2><span class="tag">Windows</span></div>
+    <p class="desc">Keep an accurate record of your bitcoin finances with stats, charts and a miserable droid called Cubit.</p>
+    <div class="links"><a class="btn primary" href="https://cubit.btcdir.org" target="_blank" rel="noopener">Visit Site</a><a class="btn" href="https://github.com/BXL909/Cubit" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+<article class="proj" id="p-15" data-cat="2" hidden>
+  <a class="shot" href="https://bitvain.btcdir.org" target="_blank" rel="noopener" aria-label="Open Bitvain"><img src="images/BitvainCard.png" alt="Bitvain"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>Bitvain</h2><span class="tag">Windows</span></div>
+    <p class="desc">An offline bitcoin vanity address generator.</p>
+    <div class="links"><a class="btn primary" href="https://bitvain.btcdir.org" target="_blank" rel="noopener">Visit Site</a><a class="btn" href="https://github.com/BXL909/Bitvain" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+<article class="proj" id="p-16" data-cat="2" hidden>
+  <a class="shot" href="https://chromaseed.btcdir.org" target="_blank" rel="noopener" aria-label="Open Chromaseed"><img src="images/ChromaseedCard.png" alt="Chromaseed"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>Chromaseed</h2><span class="tag">Windows</span></div>
+    <p class="desc">Convert your 12 or 24-word BIP39 seed phrase into a unique, visually coded series of colours.</p>
+    <div class="links"><a class="btn primary" href="https://chromaseed.btcdir.org" target="_blank" rel="noopener">Visit Site</a><a class="btn" href="https://github.com/BXL909/Chromaseed" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+<article class="proj" id="p-17" data-cat="3" hidden>
+  <a class="shot" href="https://bxl909.github.io/freeparty" target="_blank" rel="noopener" aria-label="Open UK Free Party Map 1988-94"><img src="images/FreePartyCard.png" alt="UK Free Party Map"></a>
+  <div class="meta">
+    <div class="titlerow"><h2>UK Free Party Map 1988-94</h2><span class="tag">Desktop &amp; mobile</span></div>
+    <p class="desc">Mapping out the 1990&#x27;s free party scene in the UK.</p>
+    <div class="links"><a class="btn primary" href="https://bxl909.github.io/freeparty" target="_blank" rel="noopener">Visit site</a><a class="btn" href="https://github.com/BXL909/UKFreePartyMap" target="_blank" rel="noopener">Source</a></div>
+  </div>
+</article>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-actions">
+      <button class="pill only-small" type="button" data-open="newsDialog"><svg aria-hidden="true" focusable="false" viewBox="0 0 200 200" fill="#2fdc2f"><path d="M156.6 20c-3.3 0-6.3.7-9.2 2.1L84 53.3H52c-16.5 0-30 13.5-30 30v33.3c0 16.5 13.5 30 30 30h32l63.3 31.3c3 1.4 6 2.1 9.2 2.1 11.6 0 21.1-9.5 21.1-21.1V41.1c.1-11.6-9.4-21.1-21-21.1zM52 66.7h20v66.7H52c-9.2 0-16.7-7.5-16.7-16.7V83.3c0-9.1 7.5-16.6 16.7-16.6zm112.2 92.2c0 4.3-3.5 7.8-7.8 7.8-1.2 0-2.4-.3-3.5-.8l-67.6-33.3V67.5l67.6-33.3c1.1-.5 2.2-.8 3.5-.8 4.3 0 7.8 3.5 7.8 7.8v117.7z"/></svg>Project news</button>
+      <button class="pill" type="button" data-open="tipsDialog"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="#e8322e"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Tips</button>
+    </div>
+    <span class="counter">#<span id="visitorCounter">Loading...</span></span>
+  </footer>
+</div>
+
+<dialog id="newsDialog" class="wide" aria-labelledby="newsTitle">
+  <div class="sheet">
+    <button class="close" type="button" aria-label="Close"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    <h2 id="newsTitle">Project news</h2>
+    <ul class="news"><li><span class="d">20261128</span><span>Hashteroids 2 released (v1.0).</span></li><li><span class="d">20261119</span><span>BTCdir.org v2.0.</span></li><li><span class="d">20260920</span><span>Hashteroids v1.55.</span></li><li><span class="d">20260903</span><span>.onion mirrors moved and links updated.</span></li><li><span class="d">20260804</span><span>BTC Tides released (v0.9).</span></li><li><span class="d">20260405</span><span>Hashteroids v1.5.</span></li><li><span class="d">20251107</span><span>UK Free Party Map 1988-94 released.</span></li><li><span class="d">20251006</span><span>HashCon v1.02.</span></li><li><span class="d">20251006</span><span>Hashteroids v1.11.</span></li><li><span class="d">20251006</span><span>ASIC Lander v1.21.</span></li><li><span class="d">20251006</span><span>2048 Sats v1.01.</span></li><li><span class="d">20251006</span><span>Satadelica v1.01.</span></li><li><span class="d">20251006</span><span>BTC Phoebe v1.01.</span></li><li><span class="d">20251006</span><span>9 Pages v1.01.</span></li><li><span class="d">20251006</span><span>The Orange Signal v1.01.</span></li><li><span class="d">20251004</span><span>Orbital Wars released (v1.0).</span></li><li><span class="d">20250927</span><span>Tor mirrors back online.</span></li><li><span class="d">20250914</span><span>HASHCON v1.01.</span></li><li><span class="d">20250916</span><span>bxl909.github.io redesign.</span></li><li><span class="d">20250914</span><span>HASHCON released (v1.0).</span></li><li><span class="d">20250807</span><span>BTC Phoebe released (v1.0).</span></li><li><span class="d">20250304</span><span>.onion sites retired (server failure).</span></li><li><span class="d">20250227</span><span>9 Pages released.</span></li><li><span class="d">20250213</span><span>The Orange Signal released.</span></li><li><span class="d">20250128</span><span>ASIC Lander v1.2.</span></li><li><span class="d">20250127</span><span>Hashteroids v1.1.</span></li><li><span class="d">20250126</span><span>2048 Sats v1.0.</span></li><li><span class="d">20250126</span><span>ASIC Lander v1.1.</span></li><li><span class="d">20250111</span><span>ASIC Lander released (v1.0).</span></li><li><span class="d">20241217</span><span>Hashteroids released (v1.0).</span></li><li><span class="d">20241129</span><span>Chromaseed v1.01.</span></li><li><span class="d">20241121</span><span>new .onion address.</span></li><li><span class="d">20241121</span><span>onion version of Satadelica.</span></li><li><span class="d">20241116</span><span>Satadelica released (v1.0).</span></li><li><span class="d">20241028</span><span>Chromaseed released (v1.0).</span></li><li><span class="d">20240922</span><span>Bitvain released (v1.0).</span></li><li><span class="d">20240916</span><span>.onion project site launched.</span></li><li><span class="d">20240818</span><span>SATSuma v2.5.</span></li><li><span class="d">20240805</span><span>BTCdir redesign.</span></li><li><span class="d">20240224</span><span>SATSuma v2.01.</span></li><li><span class="d">20240222</span><span>SATSuma v2.</span></li><li><span class="d">20240123</span><span>Cubit v1.2.</span></li><li><span class="d">20231007</span><span>SATSuma v1.09.</span></li><li><span class="d">20231102</span><span>Cubit v1.1.</span></li><li><span class="d">20231016</span><span>Cubit v1.</span></li><li><span class="d">20231011</span><span>SATSuma v1.07.</span></li><li><span class="d">20231008</span><span>SATSuma v1.06.</span></li><li><span class="d">20231005</span><span>Cubit v0.92.</span></li><li><span class="d">20231005</span><span>SATSuma v1.04.</span></li><li><span class="d">20231004</span><span>Cubit released (v0.9).</span></li><li><span class="d">20230824</span><span>SATSuma v1.02.</span></li><li><span class="d">20230819</span><span>BTCdir.org new design.</span></li><li><span class="d">20230812</span><span>SATSuma v1.01.</span></li><li><span class="d">20230806</span><span>SATSuma v1.</span></li><li><span class="d">20230723</span><span>SATSuma v0.98.</span></li><li><span class="d">20230715</span><span>SATSuma v0.95.</span></li><li><span class="d">20230709</span><span>SATSuma v0.94.</span></li><li><span class="d">20230707</span><span>SATSuma v0.93.</span></li><li><span class="d">20230704</span><span>SATSuma v0.8 (replaces Statamoto).</span></li><li><span class="d">20230204</span><span>Statamoto v1.2.</span></li><li><span class="d">20230126</span><span>Statamoto v1.1.</span></li><li><span class="d">20230115</span><span>Statamoto released.</span></li><li><span class="d">20210430</span><span>BTCdir.org launched.</span></li></ul>
+  </div>
+</dialog>
+
+<dialog id="tipsDialog" aria-labelledby="tipsTitle">
+  <div class="sheet">
+    <button class="close" type="button" aria-label="Close"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    <h2 id="tipsTitle">Tips</h2>
+    <p>⚡ Lightning: <a href="https://zbd.gg/BTCdir" target="_blank" rel="noopener">https://zbd.gg/BTCdir</a></p>
+    <p>⚡ LNURL: <code>bxl909@walletofsatoshi.com</code> (<a href="#" data-open="lnurlDialog">QR</a>)</p>
+    <p>🟠 BTC: <code>1BXL9o99CZVeD8jvd4pwQfDRfky1LvMqP1</code> (<a href="#" data-open="btcDialog">QR</a>)</p>
+  </div>
+</dialog>
+
+<dialog id="lnurlDialog" aria-label="LNURL QR code">
+  <div class="sheet">
+    <button class="close" type="button" aria-label="Close"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    <img src="https://github.com/BXL909/BXL909.github.io/blob/main/qrWOS.png?raw=true" alt="LNURL QR">
+    <p>LNURL: bxl909@walletofsatoshi.com</p>
+  </div>
+</dialog>
+
+<dialog id="btcDialog" aria-label="BTC address QR code">
+  <div class="sheet">
+    <button class="close" type="button" aria-label="Close"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    <img src="https://github.com/BXL909/BXL909.github.io/blob/main/BXL9o9VanityAddress-self-generated.png?raw=true" alt="BTC Address QR">
+    <p>1BXL9o99CZVeD8jvd4pwQfDRfky1LvMqP1</p>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- visitor counter ---------- */
+  (async () => {
+    const el = document.getElementById('visitorCounter');
+    try {
+      const r = await fetch('https://api.counterapi.dev/v1/bxl909/bxl909/up');
+      if (!r.ok) throw new Error('HTTP ' + r.status + ': ' + r.statusText);
+      const j = await r.json();
+      el.textContent = j.count || '0';
+    } catch (e) {
+      console.error('CounterAPI error:', e.message);
+      el.textContent = 'Error';
+    }
+  })();
+
+  /* ---------- selection + filtering ---------- */
+  const tabs = [...document.querySelectorAll('.tab')];
+  const lists = document.querySelector('.lists');
+  const groups = [...document.querySelectorAll('.group')];
+  const items = [...document.querySelectorAll('.item')];
+  const projs = [...document.querySelectorAll('.proj')];
+  const amb = [...document.querySelectorAll('.ambient i')];
+  let ambIdx = 0, current = null;
+
+  function glow(src) {
+    ambIdx ^= 1;
+    amb[ambIdx].style.backgroundImage = 'url("' + src + '")';
+    amb[ambIdx].classList.add('on');
+    amb[ambIdx ^ 1].classList.remove('on');
+  }
+
+  function selectProject(id) {
+    if (id === current) return;
+    current = id;
+    items.forEach(b => {
+      const on = b.dataset.id === String(id);
+      b.classList.toggle('on', on);
+      if (on) { b.setAttribute('aria-current', 'true'); glow(b.dataset.card); }
+      else b.removeAttribute('aria-current');
+    });
+    projs.forEach(p => { p.hidden = p.id !== 'p-' + id; });
+  }
+
+  function filterTo(cat) {
+    tabs.forEach(t => t.setAttribute('aria-pressed', t.dataset.cat === cat));
+    groups.forEach(g => { g.hidden = cat !== 'all' && g.dataset.cat !== cat; });
+    lists.classList.toggle('filtered', cat !== 'all');
+    lists.scrollTop = 0;
+    const cur = items.find(b => b.dataset.id === String(current));
+    if (!cur || cur.closest('.group').hidden) {
+      const first = items.find(b => !b.closest('.group').hidden);
+      current = null;
+      selectProject(Number(first.dataset.id));
+    }
+  }
+
+  tabs.forEach(t => t.addEventListener('click', () => filterTo(t.dataset.cat)));
+
+  // hover previews after a brief dwell so a diagonal sweep to the stage doesn't flip projects
+  let hoverTimer;
+  items.forEach(b => {
+    const id = Number(b.dataset.id);
+    b.addEventListener('click', () => selectProject(id));
+    b.addEventListener('focus', () => selectProject(id));
+    b.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(() => selectProject(id), 90);
+    });
+    b.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
+  });
+
+  // let each card image size itself from its real aspect ratio
+  document.querySelectorAll('.shot img').forEach(img => {
+    const set = () => { if (img.naturalWidth) img.style.setProperty('--ar', img.naturalWidth / img.naturalHeight); };
+    if (img.complete) set(); else img.addEventListener('load', set);
+  });
+
+  filterTo('all');
+
+  /* ---------- tilt on the card image ---------- */
+  if (!reduce) {
+    document.querySelectorAll('.shot').forEach(s => {
+      const img = s.firstElementChild;
+      s.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        const r = img.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - .5;
+        const y = (e.clientY - r.top) / r.height - .5;
+        img.style.transform = 'rotateY(' + (x * 7).toFixed(2) + 'deg) rotateX(' + (-y * 7).toFixed(2) + 'deg)';
+      });
+      s.addEventListener('pointerleave', () => { img.style.transform = ''; });
+    });
+  }
+
+  /* ---------- dialogs ---------- */
+  document.querySelectorAll('[data-open]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      document.getElementById(el.dataset.open).showModal();
+    });
+  });
+  document.querySelectorAll('dialog').forEach(d => {
+    d.addEventListener('click', e => { if (e.target === d) d.close(); });
+    d.querySelector('.close').addEventListener('click', () => d.close());
+  });
+
+  /* ---------- embers ---------- */
+  const cv = document.getElementById('embers');
+  const ctx = cv.getContext('2d');
+  const palette = ['255,153,51', '255,204,153', '255,255,255', '255,215,0'];
+  let W, H, dpr, dots = [];
+
+  function size() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(110, Math.max(40, W * H / 14000)));
+    dots = Array.from({ length: n }, () => spawn(true));
+  }
+  function spawn(anywhere) {
+    return {
+      x: Math.random() * W,
+      y: anywhere ? Math.random() * H : H + 10,
+      r: Math.random() * 1.4 + .5,
+      vy: -(Math.random() * .35 + .12),
+      sway: Math.random() * 2 * Math.PI,
+      amp: Math.random() * .35 + .1,
+      c: palette[(Math.random() * palette.length) | 0],
+      a: Math.random() * .5 + .15,
+      ph: Math.random() * 6.28
+    };
+  }
+  function frame(t) {
+    ctx.clearRect(0, 0, W, H);
+    for (const d of dots) {
+      if (!reduce) {
+        d.y += d.vy;
+        d.x += Math.sin(t / 1800 + d.sway) * d.amp;
+        if (d.y < -10) Object.assign(d, spawn(false));
+      }
+      const a = d.a * (.6 + .4 * Math.sin(t / 700 + d.ph));
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(' + d.c + ',' + a.toFixed(3) + ')';
+      ctx.arc(d.x, d.y, d.r, 0, 6.2832);
+      ctx.fill();
+    }
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  size();
+  addEventListener('resize', size);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

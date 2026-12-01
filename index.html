@@ -431,10 +431,11 @@
     z-index: 3;
     overflow: visible;
   }
+  .tether-edge,
   .tether-path {
     will-change: stroke-dasharray;
   }
-  /* the feed card: deliberately neutral and separate -- it is about the whole site, not the selected project */
+  /* the feed card */
   .newsfeed {
     flex: 1 1 0;
     min-height: 0;
@@ -528,8 +529,7 @@
     flex-direction: column;
     gap: 5px;
   }
-  /* ---- THE FADE: hard-coded, no JavaScript, no measuring ----
-     A fixed gradient is pinned to the bottom of each list column and blends into the card colour.
+  /* Fade - a fixed gradient is pinned to the bottom of each list column and blends into the card colour.
      Whatever rows happen to reach the bottom are faded; if the list is shorter it sits over empty space. */
   .nf-col {
     position: relative;
@@ -964,7 +964,7 @@
     break-inside: avoid;
     padding: 3px 0;
   }
-  /* short desktop windows: slightly smaller button labels so all 18 rows still fit without scrolling */
+  /* short desktop windows */
   @media (min-width: 1001px) and (max-height: 780px) {
     .item b {
       font-size: .72rem;
@@ -1279,9 +1279,10 @@
       </header>
       <main>
         <svg class="tether" aria-hidden="true">
-          <path class="tether-path" fill="none" stroke="rgba(255, 153, 51, .5)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-          <circle class="tether-dot-start" r="2.5" fill="rgba(255, 153, 51, .75)" />
-          <circle class="tether-dot-end" r="3" fill="rgba(255, 153, 51, .75)" />
+          <path class="tether-edge" fill="none" stroke="rgba(0, 0, 0, .88)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path class="tether-path" fill="none" stroke="rgba(255, 153, 51, .82)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle class="tether-dot-start" r="2.5" fill="rgba(255, 153, 51, .9)" stroke="rgba(0, 0, 0, .0)" stroke-width="1.1" />
+          <circle class="tether-dot-end" r="3" fill="rgba(255, 153, 51, .9)" stroke="rgba(0, 0, 0, .0)" stroke-width="1.1" />
         </svg>
         <div class="picker">
           <div class="tabs" role="group" aria-label="Filter projects by category">
@@ -2706,6 +2707,7 @@
   const mainEl = document.querySelector('main');
   const pickerEl = document.querySelector('.picker');
   const tetherEl = document.querySelector('.tether');
+  const tetherEdge = tetherEl.querySelector('.tether-edge');
   const tetherPath = tetherEl.querySelector('.tether-path');
   const dotStart = tetherEl.querySelector('.tether-dot-start');
   const dotEnd = tetherEl.querySelector('.tether-dot-end');
@@ -2772,32 +2774,82 @@
       tC += (tc - tC) * k;
     }
 
+    const xCard = c.left - m.left;
+    const xMidGap = (p.right + c.left) / 2 - m.left; // Center of the 30px gap between .picker and .stage
+
     // Determine whether this button sits in the left column of a 2-column grid
     const isTwoCol = !lists.classList.contains('filtered') && r.width < l.width * 0.65;
-    const isLeftCol = isTwoCol && (r.left + r.width / 2) < (l.left + l.width / 2);
-
-    const xCard = c.left - m.left;
-    const xRightGutter = p.right - m.left - 3; // Clear channel inside right edge of .picker
-    const xMidGap = (p.right + c.left) / 2 - m.left; // Center of the 30px gap between .picker and .stage
+    const visibleItems = items.filter(b => b.offsetParent !== null);
+    const colCenterX = l.left + l.width / 2;
+    const isLeftCol = isTwoCol && (r.left + r.width / 2) < colCenterX;
 
     let pts, startPt;
     if (isLeftCol) {
-      // Left-column button: exit left into picker's left margin, route up into the gap between tabs and list,
-      // cross horizontally over the top of the list, then drop down the right gutter and into the stage.
-      const xStart = r.left - m.left;
-      const xLeftGutter = p.left - m.left + 11;
-      const xLeftColRightGutter = xRightGutter - 10;
-      const yTopChannel = l.top - m.top - 6;
+      const leftColButtons = visibleItems.filter(b => {
+        const br = b.getBoundingClientRect();
+        return (br.left + br.width / 2) < colCenterX;
+      });
+      const leftIdx = leftColButtons.indexOf(sel);
+      const isFirstOrLastLeft = leftIdx === 0 || leftIdx === leftColButtons.length - 1;
 
-      startPt = { x: xStart, y: tY };
-      pts = [
-        startPt,
-        { x: xLeftGutter, y: tY },
-        { x: xLeftGutter, y: yTopChannel },
-        { x: xLeftColRightGutter, y: yTopChannel },
-        { x: xLeftColRightGutter, y: tC },
-        { x: xCard, y: tC }
-      ];
+      const sec = sel.closest('section.group');
+      const secButtons = sec ? [...sec.querySelectorAll('.item')].filter(b => b.offsetParent !== null) : [sel];
+      const secIdx = secButtons.indexOf(sel);
+      const isTopInSec = secIdx === 0;
+
+      // Check whether there is a button in the right column roughly aligned with this row
+      const hasRightNeighbor = visibleItems.some(b => {
+        if (b === sel) return false;
+        const br = b.getBoundingClientRect();
+        const isRight = (br.left + br.width / 2) >= colCenterX;
+        const sameRow = Math.abs((br.top + br.height / 2) - (r.top + r.height / 2)) < r.height * 0.75;
+        return isRight && sameRow;
+      });
+
+      if (!hasRightNeighbor || isFirstOrLastLeft) {
+        // No button to the right (or first/last in left col): exit right edge, cross gap, go vertical to stage, then right
+        const xStart = r.right - m.left;
+        const yEnd = Math.abs(tC - tY) < 0.05 ? tY + 0.05 : tC;
+        startPt = { x: xStart, y: tY };
+        pts = [
+          startPt,
+          { x: xMidGap, y: tY },
+          { x: xMidGap, y: yEnd },
+          { x: xCard, y: yEnd }
+        ];
+      } else if (isTopInSec) {
+        // Top button in its section with a right neighbor: start from bottom-centre, go down halfway to button below, then right to gap and stage
+        const belowBtn = leftColButtons[leftIdx + 1] || secButtons[secIdx + 1];
+        const belowRect = belowBtn ? belowBtn.getBoundingClientRect() : null;
+        const yBottom = r.bottom - m.top;
+        const yMid = belowRect ? (r.bottom + belowRect.top) / 2 - m.top : yBottom + 8;
+        const yEnd = Math.abs(tC - yMid) < 0.05 ? yMid + 0.05 : tC;
+        const xStart = (r.left + r.width / 2) - m.left;
+        startPt = { x: xStart, y: yBottom };
+        pts = [
+          startPt,
+          { x: xStart, y: yMid },
+          { x: xMidGap, y: yMid },
+          { x: xMidGap, y: yEnd },
+          { x: xCard, y: yEnd }
+        ];
+      } else {
+        // Non-top button in its section: start from top-centre, go up halfway to button above, then right to gap, vertical to stage, then right
+        const prevBtn = secButtons[secIdx - 1];
+        const prevRect = prevBtn ? prevBtn.getBoundingClientRect() : null;
+        const yTop = r.top - m.top;
+        const yMid = prevRect ? (prevRect.bottom + r.top) / 2 - m.top : yTop - 8;
+        const yEnd = Math.abs(tC - yMid) < 0.05 ? yMid + 0.05 : tC;
+        const xStart = (r.left + r.width / 2) - m.left;
+        startPt = { x: xStart, y: yTop };
+        pts = [
+          startPt,
+          { x: xStart, y: yMid },
+          { x: xMidGap, y: yMid },
+          { x: xMidGap, y: yEnd },
+          { x: xCard, y: yEnd }
+        ];
+      }
     } else {
       // Right-column or single-column button: exit right edge of button,
       // step cleanly across the gap between picker and stage, and connect to stage.
@@ -2814,6 +2866,7 @@
     }
 
     const pathD = roundedPolyline(pts, 8);
+    tetherEdge.setAttribute('d', pathD);
     tetherPath.setAttribute('d', pathD);
 
     // Continuous progressive draw from 0% to 100% along the live path length
@@ -2831,9 +2884,14 @@
     if (totalLen > 0) {
       if (progress < 1) {
         const drawn = totalLen * progress;
-        tetherPath.style.strokeDasharray = `${drawn.toFixed(1)} ${totalLen.toFixed(1)}`;
+        const dashVal = `${drawn.toFixed(1)} ${totalLen.toFixed(1)}`;
+        tetherEdge.style.strokeDasharray = dashVal;
+        tetherEdge.style.strokeDashoffset = '0';
+        tetherPath.style.strokeDasharray = dashVal;
         tetherPath.style.strokeDashoffset = '0';
       } else {
+        tetherEdge.style.strokeDasharray = 'none';
+        tetherEdge.style.strokeDashoffset = '0';
         tetherPath.style.strokeDasharray = 'none';
         tetherPath.style.strokeDashoffset = '0';
       }

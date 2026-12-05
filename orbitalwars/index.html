@@ -327,25 +327,6 @@
         }
     </style>
 
-    <script>
-        async function updateVisitorCounter() {
-            const visitorCounter = document.getElementById('visitorCounter');
-            try {
-                const response = await fetch('https://api.counterapi.dev/v1/bxl909/OrbitalWarsBTCdir/up');
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                const result = await response.json();
-                visitorCounter.textContent = result.count || '0'; 
-            } catch (error) {
-                console.error('CounterAPI error:', error.message);
-                visitorCounter.textContent = 'Error';
-            }
-        }
-        document.addEventListener('DOMContentLoaded', () => {
-            updateVisitorCounter();
-        });
-    </script>
 </head>
 <body>
     <div class="wrap">
@@ -547,7 +528,6 @@
             
             v1.0 - Made with 🧡 by BXL909. Visit <a target="_blank" href="https://bxl909.github.io">bxl909.github.io</a> for more games, bitcoin apps, etc
             <div class="social-links">
-                <span style="margin-left: 10px; color: #eee; font-size: 12px; padding-bottom: 4px !important;">Player #<span id="visitorCounter">Loading...</span></span>
                 <a target="_blank" href="https://bxl909.github.io">
                     <img src="BXL909.png" alt="BXL909 Logo" class="footer-logo">
                 </a>
@@ -2378,5 +2358,7 @@
             mobileModal.style.display = 'none';
         });
     </script>
+    <script data-goatcounter="https://orbitalwars.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

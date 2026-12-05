@@ -98,25 +98,6 @@
     </style>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
-    <script>
-        async function updateVisitorCounter() {
-            const visitorCounter = document.getElementById('visitorCounter');
-            try {
-                const response = await fetch('https://api.counterapi.dev/v1/bxl909/2048sats/up');
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                const result = await response.json();
-                visitorCounter.textContent = result.count || '0'; 
-            } catch (error) {
-                console.error('CounterAPI error:', error.message);
-                visitorCounter.textContent = 'Error';
-            }
-        }
-        document.addEventListener('DOMContentLoaded', () => {
-            updateVisitorCounter();
-        });
-    </script>
 </head>
 <body>
     <img id="logo" src="logo.png" alt="2048 Logo">
@@ -131,7 +112,7 @@
         <label style="cursor: pointer;">
             <input type="checkbox" id="performanceMode"> PERFORMANCE MODE
         </label>
-        <br><span style="font-size: 12px;">Player #<span id="visitorCounter">Loading...</span></span>
+        <br>
 
     </div>
 
@@ -1857,5 +1838,7 @@
             return false;
         }
     </script>
+ <script data-goatcounter="https://2048sats.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

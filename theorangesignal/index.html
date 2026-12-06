@@ -1628,31 +1628,12 @@
       }
     }
     </script>
-        <script>
-        async function updateVisitorCounter() {
-            const visitorCounter = document.getElementById('visitorCounter');
-            try {
-                const response = await fetch('https://api.counterapi.dev/v1/bxl909/orangesignal/up');
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                const result = await response.json();
-                visitorCounter.textContent = result.count || '0'; 
-            } catch (error) {
-                console.error('CounterAPI error:', error.message);
-                visitorCounter.textContent = 'Error';
-            }
-        }
-        document.addEventListener('DOMContentLoaded', () => {
-            updateVisitorCounter();
-        });
-    </script>
 </head>
 <body>
     <img src="BitcoinBig.png" alt="Bitcoin Logo" class="background-bitcoin">
     
     <div class="counter">
-        <span class="toggle-label">Broadcast #<span id="visitorCounter">Loading...</span></span>
+        <span class="toggle-label"></span>
     </div>
     <div class="compact-toggle">
         <span class="toggle-label">Compact</span>
@@ -3011,5 +2992,7 @@
             </div>
         </div>
     </div>
+    <script data-goatcounter="https://orangesignal.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

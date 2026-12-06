@@ -527,25 +527,6 @@
             transition: max-height 0.3s ease-out;
         }
     </style>
-    <script>
-        async function updateVisitorCounter() {
-            const visitorCounter = document.getElementById('visitorCounter');
-            try {
-                const response = await fetch('https://api.counterapi.dev/v1/bxl909/free-party-map/up');
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                const result = await response.json();
-                visitorCounter.textContent = result.count || '0'; 
-            } catch (error) {
-                console.error('CounterAPI error:', error.message);
-                visitorCounter.textContent = 'Error';
-            }
-        }
-        document.addEventListener('DOMContentLoaded', () => {
-            updateVisitorCounter();
-        });
-    </script>
 </head>
 <body>
     <header>
@@ -693,7 +674,7 @@
         </div>
     </div>
 <footer>
-    <p>MADE WITH 🧡 FOR THE FREE PARTY MOVEMENT | <a href="mailto:bxl909@pm.me" target="_blank">CONTACT</a> | <span id="visitorCounter">Loading...</span></p>
+    <p>MADE WITH 🧡 FOR THE FREE PARTY MOVEMENT | <a href="mailto:bxl909@pm.me" target="_blank">CONTACT</a></p>
 </footer>
 
 <script src="parties.js"></script>
@@ -2099,6 +2080,8 @@
     <button id="lightbox-close">×</button>
     <img id="lightbox-image" src="" alt="Full size image">
 </div>
+<script data-goatcounter="https://ukfreepartymap.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>    
 </body>
 
 </html>

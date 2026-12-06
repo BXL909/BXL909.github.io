@@ -567,25 +567,6 @@
         background: #e0a21f;
     }
 </style>
-    <script>
-        async function updateVisitorCounter() {
-            const visitorCounter = document.getElementById('visitorCounter');
-            try {
-                const response = await fetch('https://api.counterapi.dev/v1/bxl909/btcphoebe/up');
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                const result = await response.json();
-                visitorCounter.textContent = result.count || '0'; 
-            } catch (error) {
-                console.error('CounterAPI error:', error.message);
-                visitorCounter.textContent = 'Error';
-            }
-        }
-        document.addEventListener('DOMContentLoaded', () => {
-            updateVisitorCounter();
-        });
-    </script>
 </head>
 <body>
 <div id="sourceSelectorContainer">
@@ -654,7 +635,7 @@
     <div class="footer-content">
         <div class="footer-text-container">
 
-<p class="footer-text">made with 🧡 by BXL909. Bee #<span id="visitorCounter">Loading...</span>. <a href="#" id="tipsLink">Click for tips</a> 🙏<br>
+<p class="footer-text">made with 🧡 by BXL909. <a href="#" id="tipsLink">Click for tips</a> 🙏<br>
 go to <a href="https://bxl909.github.io">bxl909.github.io</a> for more bitcoin apps, games, etc</p>            
 
         </div>
@@ -1581,5 +1562,7 @@ initialLoad().then(() => {
     setupTipsPopup();
 });
     </script>
+    <script data-goatcounter="https://btcphoebe.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

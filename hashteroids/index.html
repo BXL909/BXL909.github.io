@@ -258,25 +258,6 @@
             text-decoration: none;
         }
     </style>
-    <script>
-        async function updateVisitorCounter() {
-            const visitorCounter = document.getElementById('visitorCounter');
-            try {
-                const response = await fetch('https://api.counterapi.dev/v1/bxl909/hashteroids/up');
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                const result = await response.json();
-                visitorCounter.textContent = result.count || '0'; 
-            } catch (error) {
-                console.error('CounterAPI error:', error.message);
-                visitorCounter.textContent = 'Error';
-            }
-        }
-        document.addEventListener('DOMContentLoaded', () => {
-            updateVisitorCounter();
-        });
-    </script>
 </head>
 <body>
 
@@ -354,7 +335,6 @@
             <tr>
                 <td style="vertical-align: top; text-align: left; width: 50%;">
                     <p style="margin: 0; text-align: left;">HASHTEROIDS V1.55</p>
-                    <span style="color: #696969; font-size: 12px; ">YOU ARE PLAYER #<span id="visitorCounter">Loading...</span></span>
                 </td>
                 <td style="vertical-align: top; text-align: right; width: 50%;">
                     <p style="margin: 0;">COPYLEFT 2024 ALL RIGHTS REVERSED <br> BLOCK HEIGHT: <span id="blockHeight">Loading...</span> | <a target="_new" href="https://bxl909.github.io/">BXL909</a></p>
@@ -6813,6 +6793,7 @@
 
     })();
     </script>
-
+<script data-goatcounter="https://hashteroids.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

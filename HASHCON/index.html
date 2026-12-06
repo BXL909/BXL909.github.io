@@ -280,25 +280,6 @@
             margin: 0 0 0.6rem 0.8rem; 
         }    
     </style>
-    <script>
-        async function updateVisitorCounter() {
-            const visitorCounter = document.getElementById('visitorCounter');
-            try {
-                const response = await fetch('https://api.counterapi.dev/v1/bxl909/hashcon/up');
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                const result = await response.json();
-                visitorCounter.textContent = result.count || '0'; 
-            } catch (error) {
-                console.error('CounterAPI error:', error.message);
-                visitorCounter.textContent = 'Error';
-            }
-        }
-        document.addEventListener('DOMContentLoaded', () => {
-            updateVisitorCounter();
-        });
-    </script>
 </head>
 <body>
     <div id="outerContainer">
@@ -311,7 +292,7 @@
                 <div class="footer-text-container">
                     <p class="footer-text">
                       v1.02 - Made with 🧡 by BXL909.
-                      <a href="#" id="tipsLink">Click for tips</a> 🙏. <span style="color: #c0c0c0; font-size: 12px; ">You are player #<span id="visitorCounter">Loading...</span></span><br>
+                      <a href="#" id="tipsLink">Click for tips</a> 🙏. <br>
                       Go to <a target="_blank" href="https://bxl909.github.io">bxl909.github.io</a> for more bitcoin apps, games, etc
                     </p>
                 </div>
@@ -4086,6 +4067,7 @@ update(deltaTime) {
         });
       })();
     </script>
-
+<script data-goatcounter="https://hashcon.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

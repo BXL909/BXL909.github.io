@@ -306,25 +306,6 @@
             z-index: 1999;
         }
     </style>
-        <script>
-        async function updateVisitorCounter() {
-            const visitorCounter = document.getElementById('visitorCounter');
-            try {
-                const response = await fetch('https://api.counterapi.dev/v1/bxl909/9pages/up');
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                const result = await response.json();
-                visitorCounter.textContent = result.count || '0'; 
-            } catch (error) {
-                console.error('CounterAPI error:', error.message);
-                visitorCounter.textContent = 'Error';
-            }
-        }
-        document.addEventListener('DOMContentLoaded', () => {
-            updateVisitorCounter();
-        });
-    </script>
 </head>
 <body>
     <div id="container">
@@ -370,7 +351,6 @@
             </div>
         </div>
         <div id="modal-overlay" class="modal-overlay"></div>
-        <span style="color: #f7931a; font-size: 12px !important;">#<span id="visitorCounter">Loading...</span></span>
 
     </div>
 
@@ -688,5 +668,7 @@
             }
         });
     </script>
+    <script data-goatcounter="https://9pages.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

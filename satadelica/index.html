@@ -311,25 +311,6 @@
         }
 
     </style>
-    <script>
-        async function updateVisitorCounter() {
-            const visitorCounter = document.getElementById('visitorCounter');
-            try {
-                const response = await fetch('https://api.counterapi.dev/v1/bxl909/satadelica/up');
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                const result = await response.json();
-                visitorCounter.textContent = result.count || '0'; 
-            } catch (error) {
-                console.error('CounterAPI error:', error.message);
-                visitorCounter.textContent = 'Error';
-            }
-        }
-        document.addEventListener('DOMContentLoaded', () => {
-            updateVisitorCounter();
-        });
-    </script>
 </head>
 <body>
     <img src="satadelicaLogo.png" 
@@ -421,7 +402,7 @@
         </div>
     </div>
 
-    <div class="version-number">v1.01 | <span style="font-size: 12px;"><span id="visitorCounter">Loading...</span> trips taken</span>
+    <div class="version-number">v1.01
 </div>
 
     <script>
@@ -1410,5 +1391,7 @@
             }, 2000);
         });
     </script>
+    <script data-goatcounter="https://satadelica.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
